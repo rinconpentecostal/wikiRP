@@ -96,7 +96,7 @@ export default async function CategoriaPage({ params, searchParams }: Props) {
 
       {articles.length > 0 ? (
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {articles.map((a) => (
+          {articles.map((a: (typeof articles)[number]) => (
             <ArticleCard key={a.slug} article={a} />
           ))}
         </div>
