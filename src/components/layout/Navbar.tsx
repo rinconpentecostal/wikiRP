@@ -14,6 +14,7 @@ import {
 import { MiniSearchBar } from "@/components/layout/MiniSearchBar";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { MobileMenu } from "@/components/layout/MobileMenu";
 import { BookOpen, PenLine, LayoutDashboard, LogOut, User, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +43,8 @@ export async function Navbar() {
           <span className="hidden sm:inline">Rincón Pentecostal</span>
           <span className="sm:hidden">RP</span>
         </Link>
+
+        <MobileMenu isLoggedIn={!!user} />
 
         {/* Search — ocupa el espacio central */}
         <div className="max-w-sm flex-1">

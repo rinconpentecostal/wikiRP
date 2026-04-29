@@ -31,7 +31,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const article = await prisma.article.findUnique({
     where: { id },
-    select: { id: true, status: true },
+    select: { id: true, status: true, title: true, slug: true, authorId: true },
   });
   if (!article || article.status !== "PUBLISHED") {
     return NextResponse.json({ error: "Artículo no encontrado" }, { status: 404 });
@@ -46,6 +46,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       author: { select: { id: true, name: true, avatarUrl: true } },
     },
   });
+
+  // Notify article author (unless they're the one commenting)
+  if (article.authorId !== user.id) {
+    await prisma.notification.create({
+      data: {
+        userId: article.authorId,
+        title: "Nuevo comentario",
+        body: `${user.name ?? "Un usuario"} comentó en "${article.title}"`,
+        link: `/wiki/${article.slug}#comentarios`,
+      },
+    });
+  }
 
   return NextResponse.json(comment, { status: 201 });
 }

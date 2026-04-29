@@ -200,7 +200,7 @@ export default async function ArticlePage({ params }: Props) {
 
           <Separator className="mb-6" />
 
-          {article.isStub && <StubBanner />}
+          {article.isStub && <StubBanner articleId={article.id} />}
 
           {/* Contenido */}
           {latestVersion?.content ? (

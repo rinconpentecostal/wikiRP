@@ -1,5 +1,6 @@
 import { ArticleForm } from "@/components/editor/ArticleForm";
 import { ImageGalleryEditor } from "@/components/editor/ImageGalleryEditor";
+import { RelationsEditor } from "@/components/editor/RelationsEditor";
 import { requireAuth } from "@/lib/auth/getUser";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
@@ -27,7 +28,15 @@ export default async function EditarArticuloPage({ params }: Props) {
 
   const article = await prisma.article.findUnique({
     where: { id },
-    include: { versions: { orderBy: { createdAt: "desc" }, take: 1 } },
+    include: {
+      versions: { orderBy: { createdAt: "desc" }, take: 1 },
+      relations: {
+        select: { to: { select: { id: true, slug: true, title: true, category: true } } },
+      },
+      relatedBy: {
+        select: { from: { select: { id: true, slug: true, title: true, category: true } } },
+      },
+    },
   });
 
   if (!article) notFound();
@@ -55,6 +64,14 @@ export default async function EditarArticuloPage({ params }: Props) {
       />
       <Separator />
       <ImageGalleryEditor articleId={id} initialImages={article.images} />
+      <Separator />
+      <RelationsEditor
+        articleId={id}
+        initialRelations={[
+          ...article.relations.map((r) => r.to),
+          ...article.relatedBy.map((r) => r.from),
+        ]}
+      />
     </main>
   );
 }

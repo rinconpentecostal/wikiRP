@@ -51,9 +51,10 @@ async function searchArticles(q: string, category: string, page: number) {
           excerpt: string | null;
           category: string;
           updatedAt: Date;
+          coverImage: string | null;
         }>
       >`
-        SELECT id, slug, title, excerpt, category, "updatedAt"
+        SELECT id, slug, title, excerpt, category, "updatedAt", cover_image AS "coverImage"
         FROM articles
         WHERE status = 'PUBLISHED'
           AND search_vector @@ to_tsquery('spanish', ${tsQuery})
