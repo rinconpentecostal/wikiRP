@@ -1,0 +1,593 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =============================================
+// ENUMS
+// =============================================
+
+enum Role {
+  USER
+  EDITOR
+  MODERATOR
+  ADMIN
+}
+
+enum ArticleStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+enum ArticleCategory {
+  PASTOR
+  SEDE
+  DISTRITO
+  MISION
+  CANTANTE
+  AGRUPACION
+  ALBUM
+  LIBRO
+  EVENTO
+  DOCTRINA
+  ANCIANO
+  MISIONERO
+  DIRECTIVA
+  CONSISTORIO
+  PERSONA
+}
+
+enum EstadoAsignacion {
+  ACTIVO
+  HISTORICO
+}
+
+enum DirectivaTipo {
+  JOVENES
+  DORCAS
+  OBRA_SOCIAL
+  ESCUELA_DOMINICAL
+  INSTITUTO_BIBLICO
+  EVANGELISMO
+  MISIONES
+}
+
+enum NivelOrganizacional {
+  NACIONAL
+  DISTRITAL
+  LOCAL
+}
+
+enum TipoSede {
+  SEDE_LOCAL
+  MISION
+  IGLESIA_INTERNACIONAL
+}
+
+enum TipoAgrupacion {
+  BANDA
+  CORO_DISTRITAL
+  CORO_LOCAL
+  GRUPO_VOCAL
+}
+
+enum TipoMusico {
+  SOLISTA
+  MUSICO_INSTRUMENTAL
+  DIRECTOR
+}
+
+enum EstadoMision {
+  EN_DESARROLLO
+  CONSOLIDADA
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
+
+// =============================================
+// USUARIOS
+// =============================================
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  avatarUrl     String?
+  role          Role      @default(USER)
+  approvedEdits Int       @default(0)
+  blocked       Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  articlesAuthored  Article[]        @relation("ArticleAuthor")
+  articleVersions   ArticleVersion[]
+  reports           Report[]         @relation("ReportedBy")
+  reportActions     Report[]         @relation("ReportHandledBy")
+  auditLogs         AuditLog[]
+  notifications     Notification[]
+
+  @@map("users")
+}
+
+// =============================================
+// ENTIDADES ESTRUCTURALES
+// =============================================
+
+model Persona {
+  id              String    @id @default(uuid())
+  nombreCompleto  String
+  nombreArtistico String?
+  fotoUrl         String?
+  fechaNacimiento DateTime?
+  ciudadOrigen    String?
+  biografia       Json?     // TipTap JSON
+  fuentes         String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  conyugeId String?
+  conyuge   Persona?  @relation("Matrimonio", fields: [conyugeId], references: [id])
+  pareja    Persona[] @relation("Matrimonio")
+
+  asignacionesSede       AsignacionSede[]
+  asignacionesDistrito   AsignacionDistrito[]
+  asignacionesDirectiva  AsignacionDirectiva[]
+  asignacionesConsistorio AsignacionConsistorio[]
+  asignacionesAgrupacion AsignacionAgrupacion[]
+  asignacionesMision     AsignacionMision[]
+
+  albumsArtista  Album[] @relation("AlbumArtista")
+  librosAutor    Libro[] @relation("LibroAutor")
+
+  article Article[]
+
+  @@map("personas")
+}
+
+model Distrito {
+  id                  String    @id @default(uuid())
+  nombre              String    @unique
+  departamentosAbarca String
+  historia            Json?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  sedes                  Sede[]
+  asignacionesPresbitero AsignacionDistrito[]
+  directivas             Directiva[]
+  consistorios           Consistorio[]
+
+  article Article[]
+
+  @@map("distritos")
+}
+
+model Sede {
+  id                    String    @id @default(uuid())
+  nombreOficial         String
+  distritoId            String
+  obraInternacionalId   String?
+  pais                  String    @default("Colombia")
+  departamento          String?
+  ciudad                String
+  tipo                  TipoSede  @default(SEDE_LOCAL)
+  anoFundacion          Int?
+  historia              Json?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  distrito           Distrito           @relation(fields: [distritoId], references: [id])
+  obraInternacional  ObraInternacional? @relation("ObraIglesiaFundada", fields: [obraInternacionalId], references: [id])
+
+  asignacionesPastor    AsignacionSede[]
+  asignacionesMisionero AsignacionMision[]
+  directivas            Directiva[]
+  consistorios          Consistorio[]
+  agrupaciones          Agrupacion[]
+
+  article Article[]
+
+  @@map("sedes")
+}
+
+model ObraInternacional {
+  id          String       @id @default(uuid())
+  pais        String       @unique
+  anoInicio   Int?
+  estado      EstadoMision @default(EN_DESARROLLO)
+  historia    Json?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  asignacionesMisioneros AsignacionMision[]
+  iglesiasFundadas       Sede[]             @relation("ObraIglesiaFundada")
+
+  article Article[]
+
+  @@map("obras_internacionales")
+}
+
+// =============================================
+// ORGANIZACIONES
+// =============================================
+
+model Directiva {
+  id          String              @id @default(uuid())
+  tipo        DirectivaTipo
+  nivel       NivelOrganizacional
+  sedeId      String?
+  distritoId  String?
+  historia    Json?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  sede       Sede?     @relation(fields: [sedeId], references: [id])
+  distrito   Distrito? @relation(fields: [distritoId], references: [id])
+
+  asignaciones AsignacionDirectiva[]
+
+  article Article[]
+
+  @@map("directivas")
+}
+
+model Consistorio {
+  id         String              @id @default(uuid())
+  nivel      NivelOrganizacional
+  sedeId     String?
+  distritoId String?
+  historia   Json?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  sede     Sede?     @relation(fields: [sedeId], references: [id])
+  distrito Distrito? @relation(fields: [distritoId], references: [id])
+
+  asignaciones AsignacionConsistorio[]
+
+  article Article[]
+
+  @@map("consistorios")
+}
+
+// =============================================
+// MÚSICA
+// =============================================
+
+model Agrupacion {
+  id           String         @id @default(uuid())
+  nombre       String
+  tipo         TipoAgrupacion
+  sedeId       String?
+  distritoId   String?
+  anoFundacion Int?
+  descripcion  Json?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  sede     Sede?     @relation(fields: [sedeId], references: [id])
+
+  integrantes AsignacionAgrupacion[]
+  albums      Album[]
+
+  article Article[]
+
+  @@map("agrupaciones")
+}
+
+model Album {
+  id              String    @id @default(uuid())
+  titulo          String
+  anoLanzamiento  Int?
+  portadaUrl      String?
+  canciones       String[]
+  descripcion     Json?
+  personaId       String?
+  agrupacionId    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  artista    Persona?    @relation("AlbumArtista", fields: [personaId], references: [id])
+  agrupacion Agrupacion? @relation(fields: [agrupacionId], references: [id])
+
+  article Article[]
+
+  @@map("albums")
+}
+
+// =============================================
+// CONTENIDO
+// =============================================
+
+model Libro {
+  id             String    @id @default(uuid())
+  titulo         String
+  autorId        String
+  anoPublicacion Int?
+  editorial      String?
+  portadaUrl     String?
+  categoria      String?
+  resumen        Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  autor Persona @relation("LibroAutor", fields: [autorId], references: [id])
+
+  article Article[]
+
+  @@map("libros")
+}
+
+model Evento {
+  id          String    @id @default(uuid())
+  nombre      String
+  tipo        String
+  fechaInicio DateTime
+  fechaFin    DateTime?
+  descripcion Json?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  article Article[]
+
+  @@map("eventos")
+}
+
+model Doctrina {
+  id                  String    @id @default(uuid())
+  titulo              String    @unique
+  categoria           String
+  descripcionOficial  Json
+  referenciasBiblicas String[]
+  fuentesOficiales    String
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  article Article[]
+
+  @@map("doctrinas")
+}
+
+// =============================================
+// ASIGNACIONES TEMPORALES
+// =============================================
+
+model AsignacionSede {
+  id          String           @id @default(uuid())
+  personaId   String
+  sedeId      String
+  cargo       String
+  fechaInicio DateTime
+  fechaFin    DateTime?
+  estado      EstadoAsignacion @default(ACTIVO)
+  notas       String?
+
+  persona Persona @relation(fields: [personaId], references: [id])
+  sede    Sede    @relation(fields: [sedeId], references: [id])
+
+  @@map("asignaciones_sede")
+}
+
+model AsignacionDistrito {
+  id          String           @id @default(uuid())
+  personaId   String
+  distritoId  String
+  cargo       String
+  fechaInicio DateTime
+  fechaFin    DateTime?
+  estado      EstadoAsignacion @default(ACTIVO)
+  notas       String?
+
+  persona  Persona  @relation(fields: [personaId], references: [id])
+  distrito Distrito @relation(fields: [distritoId], references: [id])
+
+  @@map("asignaciones_distrito")
+}
+
+model AsignacionDirectiva {
+  id          String           @id @default(uuid())
+  personaId   String
+  directivaId String
+  cargo       String
+  fechaInicio DateTime
+  fechaFin    DateTime?
+  estado      EstadoAsignacion @default(ACTIVO)
+  notas       String?
+
+  persona   Persona   @relation(fields: [personaId], references: [id])
+  directiva Directiva @relation(fields: [directivaId], references: [id])
+
+  @@map("asignaciones_directiva")
+}
+
+model AsignacionConsistorio {
+  id            String           @id @default(uuid())
+  personaId     String
+  consistorioId String
+  cargo         String
+  fechaInicio   DateTime
+  fechaFin      DateTime?
+  estado        EstadoAsignacion @default(ACTIVO)
+  notas         String?
+
+  persona     Persona     @relation(fields: [personaId], references: [id])
+  consistorio Consistorio @relation(fields: [consistorioId], references: [id])
+
+  @@map("asignaciones_consistorio")
+}
+
+model AsignacionAgrupacion {
+  id           String           @id @default(uuid())
+  personaId    String
+  agrupacionId String
+  cargo        String
+  instrumento  String?
+  fechaInicio  DateTime
+  fechaFin     DateTime?
+  estado       EstadoAsignacion @default(ACTIVO)
+  notas        String?
+
+  persona    Persona    @relation(fields: [personaId], references: [id])
+  agrupacion Agrupacion @relation(fields: [agrupacionId], references: [id])
+
+  @@map("asignaciones_agrupacion")
+}
+
+model AsignacionMision {
+  id                  String           @id @default(uuid())
+  personaId           String
+  obraInternacionalId String?
+  sedeId              String?
+  cargo               String
+  fechaInicio         DateTime
+  fechaFin            DateTime?
+  estado              EstadoAsignacion @default(ACTIVO)
+  notas               String?
+
+  persona           Persona            @relation(fields: [personaId], references: [id])
+  obraInternacional ObraInternacional? @relation(fields: [obraInternacionalId], references: [id])
+  sede              Sede?              @relation(fields: [sedeId], references: [id])
+
+  @@map("asignaciones_mision")
+}
+
+// =============================================
+// WIKI — ARTÍCULOS
+// =============================================
+
+model Article {
+  id           String          @id @default(uuid())
+  slug         String          @unique
+  title        String
+  excerpt      String?
+  category     ArticleCategory
+  status       ArticleStatus   @default(DRAFT)
+  featured     Boolean         @default(false)
+  authorId     String
+  fuentes      String?
+
+  // FK opcional a la entidad que representa
+  personaId           String?
+  sedeId              String?
+  distritoId          String?
+  obraInternacionalId String?
+  directivaId         String?
+  consistorioId       String?
+  agrupacionId        String?
+  albumId             String?
+  libroId             String?
+  eventoId            String?
+  docTrinaId          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author   User   @relation("ArticleAuthor", fields: [authorId], references: [id])
+
+  persona           Persona?           @relation(fields: [personaId], references: [id])
+  sede              Sede?              @relation(fields: [sedeId], references: [id])
+  distrito          Distrito?          @relation(fields: [distritoId], references: [id])
+  obraInternacional ObraInternacional? @relation(fields: [obraInternacionalId], references: [id])
+  directiva         Directiva?         @relation(fields: [directivaId], references: [id])
+  consistorio       Consistorio?       @relation(fields: [consistorioId], references: [id])
+  agrupacion        Agrupacion?        @relation(fields: [agrupacionId], references: [id])
+  album             Album?             @relation(fields: [albumId], references: [id])
+  libro             Libro?             @relation(fields: [libroId], references: [id])
+  evento            Evento?            @relation(fields: [eventoId], references: [id])
+  doctrina          Doctrina?          @relation(fields: [docTrinaId], references: [id])
+
+  versions  ArticleVersion[]
+  reports   Report[]
+  relations ArticleRelation[] @relation("ArticleFrom")
+  relatedBy ArticleRelation[] @relation("ArticleTo")
+
+  @@map("articles")
+}
+
+model ArticleVersion {
+  id          String   @id @default(uuid())
+  articleId   String
+  content     Json     // TipTap JSON
+  snapshot    Json?    // campos estructurados al momento de la edición
+  editorId    String
+  comment     String?
+  createdAt   DateTime @default(now())
+
+  article Article @relation(fields: [articleId], references: [id])
+  editor  User    @relation(fields: [editorId], references: [id])
+
+  @@map("article_versions")
+}
+
+model ArticleRelation {
+  id          String @id @default(uuid())
+  fromId      String
+  toId        String
+  relationType String @default("related")
+
+  from Article @relation("ArticleFrom", fields: [fromId], references: [id])
+  to   Article @relation("ArticleTo", fields: [toId], references: [id])
+
+  @@unique([fromId, toId])
+  @@map("article_relations")
+}
+
+// =============================================
+// MODERACIÓN
+// =============================================
+
+model Report {
+  id          String       @id @default(uuid())
+  articleId   String
+  reportedById String
+  reason      String
+  status      ReportStatus @default(PENDING)
+  handledById String?
+  handledAt   DateTime?
+  notes       String?
+  createdAt   DateTime     @default(now())
+
+  article     Article @relation(fields: [articleId], references: [id])
+  reportedBy  User    @relation("ReportedBy", fields: [reportedById], references: [id])
+  handledBy   User?   @relation("ReportHandledBy", fields: [handledById], references: [id])
+
+  @@map("reports")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  target    String
+  targetId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
