@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { RoleSelector } from "@/components/dashboard/RoleSelector";
 import { UserBlockButton } from "@/components/dashboard/UserBlockButton";
+import { CreateUserDialog } from "@/components/dashboard/CreateUserDialog";
 import { timeAgo } from "@/lib/timeAgo";
 
 export const metadata: Metadata = { title: "Panel admin — Usuarios" };
@@ -43,8 +44,15 @@ export default async function AdminPage() {
   return (
     <div className="space-y-10">
       <section>
-        <h1 className="mb-1 text-2xl font-bold">Gestión de usuarios</h1>
-        <p className="mb-6 text-sm text-muted-foreground">{users.length} usuarios registrados</p>
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">Gestión de usuarios</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {users.length} usuarios registrados
+            </p>
+          </div>
+          <CreateUserDialog />
+        </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
