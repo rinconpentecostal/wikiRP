@@ -5,7 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { BookOpen, Flag, Users, BarChart3, ClipboardList } from "lucide-react";
+import { BookOpen, Flag, Users, BarChart3, ClipboardList, Newspaper } from "lucide-react";
 
 const ROLE_HIERARCHY: Record<string, number> = { USER: 0, EDITOR: 1, MODERATOR: 2, ADMIN: 3 };
 
@@ -35,6 +35,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 )}
               >
                 <ClipboardList className="h-4 w-4" /> Cola de revisión
+              </Link>
+              <Link
+                href="/dashboard/articulos"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "justify-start gap-2"
+                )}
+              >
+                <Newspaper className="h-4 w-4" /> Artículos
               </Link>
               {isMod && (
                 <Link

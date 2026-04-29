@@ -77,7 +77,15 @@ async function searchArticles(q: string, category: string, page: number) {
       orderBy: { updatedAt: "desc" },
       skip: (page - 1) * limit,
       take: limit,
-      select: { id: true, slug: true, title: true, excerpt: true, category: true, updatedAt: true },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        excerpt: true,
+        category: true,
+        updatedAt: true,
+        coverImage: true,
+      },
     }),
     prisma.article.count({ where: where as never }),
   ]);

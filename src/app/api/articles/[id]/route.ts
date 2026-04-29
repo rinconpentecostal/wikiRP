@@ -42,6 +42,7 @@ export async function PUT(request: Request, { params }: Params) {
         ...(data.title ? { title: data.title } : {}),
         ...(data.excerpt !== undefined ? { excerpt: data.excerpt } : {}),
         ...(data.fuentes ? { fuentes: data.fuentes } : {}),
+        ...(data.coverImage !== undefined ? { coverImage: data.coverImage || null } : {}),
         status: article.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
         versions: data.content
           ? {

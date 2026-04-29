@@ -58,6 +58,7 @@ export async function POST(request: Request) {
         excerpt: data.excerpt,
         category: data.category as never,
         fuentes: data.fuentes,
+        coverImage: data.coverImage || null,
         status: "DRAFT",
         authorId: user.id,
         versions: {

@@ -115,6 +115,7 @@ model User {
   reportActions     Report[]         @relation("ReportHandledBy")
   auditLogs         AuditLog[]
   notifications     Notification[]
+  comments          Comment[]
 
   @@map("users")
 }
@@ -473,6 +474,10 @@ model Article {
   category     ArticleCategory
   status       ArticleStatus   @default(DRAFT)
   featured     Boolean         @default(false)
+  isStub       Boolean         @default(false) @map("is_stub")
+  coverImage   String?         @map("cover_image")
+  views        Int             @default(0)
+  images       String[]        @default([])
   authorId     String
   fuentes      String?
 
@@ -510,6 +515,7 @@ model Article {
   reports   Report[]
   relations ArticleRelation[] @relation("ArticleFrom")
   relatedBy ArticleRelation[] @relation("ArticleTo")
+  comments  Comment[]
 
   @@map("articles")
 }
@@ -576,6 +582,20 @@ model AuditLog {
   user User @relation(fields: [userId], references: [id])
 
   @@map("audit_logs")
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  articleId String   @map("article_id")
+  authorId  String   @map("author_id")
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
 }
 
 model Notification {

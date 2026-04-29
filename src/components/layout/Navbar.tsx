@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MiniSearchBar } from "@/components/layout/MiniSearchBar";
 import { NotificationBell } from "@/components/layout/NotificationBell";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { BookOpen, PenLine, LayoutDashboard, LogOut, User, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -64,10 +65,17 @@ export async function Navbar() {
           >
             Sedes
           </Link>
+          <Link href="/stub" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
+            Esbozos
+          </Link>
+          <Link href="/recientes" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
+            Recientes
+          </Link>
         </nav>
 
         {/* Auth area */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
+          <ThemeToggle />
           {user ? (
             <>
               <Link

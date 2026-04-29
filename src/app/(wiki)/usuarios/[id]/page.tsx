@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ArticleCard } from "@/components/wiki/ArticleCard";
+import { ContributionBadges } from "@/components/perfil/ContributionBadges";
 import { timeAgo } from "@/lib/timeAgo";
 import { CalendarDays, FileText, CheckCircle } from "lucide-react";
 
@@ -115,6 +116,8 @@ export default async function UserProfilePage({ params }: Props) {
               aprobada{profileUser.approvedEdits !== 1 ? "s" : ""}
             </span>
           </div>
+
+          <ContributionBadges approvedEdits={profileUser.approvedEdits} />
         </div>
       </div>
 

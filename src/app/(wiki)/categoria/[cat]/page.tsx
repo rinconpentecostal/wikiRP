@@ -69,6 +69,7 @@ export default async function CategoriaPage({ params, searchParams }: Props) {
         excerpt: true,
         category: true,
         updatedAt: true,
+        coverImage: true,
         author: { select: { name: true } },
       },
     }),

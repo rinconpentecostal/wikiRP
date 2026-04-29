@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +18,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Send, Save } from "lucide-react";
+import { Loader2, Send, Save, ImagePlus, X } from "lucide-react";
+import Image from "next/image";
 
 const CATEGORIES = [
   { value: "PERSONA", label: "Persona" },
@@ -40,7 +41,7 @@ const CATEGORIES = [
 
 interface Props {
   articleId?: string;
-  initialData?: Partial<CreateArticleInput> & { status?: string };
+  initialData?: Partial<CreateArticleInput> & { status?: string; coverImage?: string | null };
 }
 
 export function ArticleForm({ articleId, initialData }: Props) {
@@ -48,6 +49,9 @@ export function ArticleForm({ articleId, initialData }: Props) {
   const [content, setContent] = useState<object>(initialData?.content ?? {});
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [coverImage, setCoverImage] = useState<string>(initialData?.coverImage ?? "");
+  const [coverUploading, setCoverUploading] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   const {
     register,
@@ -61,8 +65,25 @@ export function ArticleForm({ articleId, initialData }: Props) {
       category: initialData?.category,
       fuentes: initialData?.fuentes ?? "",
       excerpt: initialData?.excerpt ?? "",
+      coverImage: initialData?.coverImage ?? "",
     },
   });
+
+  async function handleCoverUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCoverUploading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch("/api/upload", { method: "POST", body: formData });
+    if (res.ok) {
+      const { url } = await res.json();
+      setCoverImage(url);
+      setValue("coverImage", url);
+    }
+    setCoverUploading(false);
+    e.target.value = "";
+  }
 
   const status = initialData?.status ?? "DRAFT";
   const isEditing = !!articleId;
@@ -76,7 +97,7 @@ export function ArticleForm({ articleId, initialData }: Props) {
     });
     if (!valid) return;
 
-    const payload = { ...valid, content };
+    const payload = { ...valid, content, coverImage: coverImage || undefined };
     const fn = submitForReview ? setSubmitting : setSaving;
     fn(true);
 
@@ -184,6 +205,49 @@ export function ArticleForm({ articleId, initialData }: Props) {
           placeholder="Una o dos frases que describan el artículo..."
           rows={2}
           {...register("excerpt")}
+        />
+      </div>
+
+      {/* Cover image */}
+      <div className="space-y-2">
+        <Label>Imagen de portada (opcional)</Label>
+        {coverImage ? (
+          <div className="relative overflow-hidden rounded-lg border">
+            <Image
+              src={coverImage}
+              alt="Portada"
+              width={1200}
+              height={300}
+              className="h-48 w-full object-cover"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setCoverImage("");
+                setValue("coverImage", "");
+              }}
+              className="absolute right-2 top-2 rounded-full bg-background/80 p-1 text-foreground hover:bg-background"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => coverInputRef.current?.click()}
+            disabled={coverUploading}
+            className="flex h-32 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:opacity-50"
+          >
+            <ImagePlus className="h-5 w-5" />
+            {coverUploading ? "Subiendo..." : "Subir imagen de portada"}
+          </button>
+        )}
+        <input
+          ref={coverInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleCoverUpload}
         />
       </div>
 

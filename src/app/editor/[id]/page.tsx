@@ -1,7 +1,9 @@
 import { ArticleForm } from "@/components/editor/ArticleForm";
+import { ImageGalleryEditor } from "@/components/editor/ImageGalleryEditor";
 import { requireAuth } from "@/lib/auth/getUser";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
+import { Separator } from "@/components/ui/separator";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -38,7 +40,7 @@ export default async function EditarArticuloPage({ params }: Props) {
   const latestVersion = article.versions[0];
 
   return (
-    <main className="container mx-auto max-w-4xl px-4 py-8">
+    <main className="container mx-auto max-w-4xl space-y-8 px-4 py-8">
       <ArticleForm
         articleId={id}
         initialData={{
@@ -48,8 +50,11 @@ export default async function EditarArticuloPage({ params }: Props) {
           excerpt: article.excerpt ?? "",
           content: latestVersion?.content as never,
           status: article.status,
+          coverImage: article.coverImage ?? undefined,
         }}
       />
+      <Separator />
+      <ImageGalleryEditor articleId={id} initialImages={article.images} />
     </main>
   );
 }

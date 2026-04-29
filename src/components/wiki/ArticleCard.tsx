@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock } from "lucide-react";
@@ -29,13 +30,25 @@ interface Props {
     category: string;
     updatedAt: Date | string;
     author?: { name: string | null } | null;
+    coverImage?: string | null;
   };
 }
 
 export function ArticleCard({ article }: Props) {
   return (
     <Link href={`/wiki/${article.slug}`}>
-      <Card className="h-full transition-shadow hover:border-primary/30 hover:shadow-md">
+      <Card className="h-full overflow-hidden transition-shadow hover:border-primary/30 hover:shadow-md">
+        {article.coverImage && (
+          <div className="relative h-36 w-full overflow-hidden">
+            <Image
+              src={article.coverImage}
+              alt={article.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            />
+          </div>
+        )}
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between gap-2">
             <Badge variant="secondary" className="shrink-0 text-xs">

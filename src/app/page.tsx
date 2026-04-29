@@ -54,6 +54,7 @@ async function getRecentArticles() {
       excerpt: true,
       category: true,
       updatedAt: true,
+      coverImage: true,
       author: { select: { name: true } },
     },
   });
@@ -70,6 +71,7 @@ async function getFeaturedArticles() {
       excerpt: true,
       category: true,
       updatedAt: true,
+      coverImage: true,
       author: { select: { name: true } },
     },
   });

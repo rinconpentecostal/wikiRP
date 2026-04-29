@@ -22,6 +22,7 @@ export const createArticleSchema = z.object({
   content: z.any(),
   fuentes: z.string().min(1, "Debes incluir al menos una fuente o referencia"),
   excerpt: z.string().max(300).optional(),
+  coverImage: z.string().url().optional().or(z.literal("")),
 });
 
 export const updateArticleSchema = createArticleSchema.partial().extend({
